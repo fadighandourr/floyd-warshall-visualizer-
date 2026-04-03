@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Floyd-Warshall Visualizer</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background:#0b1220;
+  color:#e5e7eb;
+}
+
+.container {
+  max-width:1000px;
+  margin:auto;
+  padding:20px;
+}
+
+section {
+  background:#111827;
+  padding:25px;
+  margin-bottom:20px;
+  border-radius:10px;
+}
+
+h1,h2,h3 {
+  margin-bottom:10px;
+}
+
+.controls {
+  margin-top:15px;
+}
+
+button {
+  padding:10px 15px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  background:#2563eb;
+  color:white;
+  cursor:pointer;
+}
+
+button:hover {
+  background:#1d4ed8;
+}
+
+.matrix {
+  display:grid;
+  gap:5px;
+  margin-top:20px;
+}
+
+.cell {
+  width:55px;
+  height:55px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#1f2937;
+  border-radius:6px;
+  font-weight:bold;
+}
+
+.compare { background:#dc2626; }
+.update { background:#16a34a; }
+
+.info {
+  margin-top:10px;
+  font-size:14px;
+  color:#9ca3af;
+}
+
+/* ── NEW: Intro section enhancements ── */
+.intro-body {
+  line-height: 1.75;
+  color: #d1d5db;
+}
+
+.intro-body p {
+  margin-bottom: 12px;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.tag {
+  background: #1e3a5f;
+  border: 1px solid #2563eb;
+  color: #93c5fd;
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.use-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.use-card {
+  background: #1f2937;
+  border-left: 4px solid #2563eb;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.use-card h3 {
+  font-size: 15px;
+  color: #60a5fa;
+  margin-bottom: 6px;
+}
+
+.use-card p {
+  font-size: 13px;
+  color: #9ca3af;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.highlight-box {
+  background: #1e3a5f;
+  border: 1px solid #3b82f6;
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-top: 16px;
+  font-size: 14px;
+  color: #bfdbfe;
+  line-height: 1.7;
+}
+
+.highlight-box strong {
+  color: #93c5fd;
+}
+
+.limit-list {
+  margin: 12px 0 0 18px;
+  padding: 0;
+  font-size: 14px;
+  color: #9ca3af;
+  line-height: 1.8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- ── INTRO ── -->
+<section>
+  <h1>Floyd-Warshall Algorithm</h1>
+
+  <div class="intro-body">
+
+    <p>
+      The <strong>Floyd-Warshall algorithm</strong> is a classic <em>all-pairs shortest path</em> algorithm.
+      Unlike Dijkstra's algorithm — which finds the shortest path from a <em>single source</em> to all other nodes —
+      Floyd-Warshall computes the shortest distances between <strong>every pair of vertices</strong> in a weighted graph, all at once.
+    </p>
+
+    <p>
+      It was published by <strong>Robert Floyd</strong> in 1962 and is closely related to
+      work by <strong>Stephen Warshall</strong> on transitive closure of graphs. The algorithm
+      works on both <em>directed</em> and <em>undirected</em> weighted graphs, and it handles
+      <strong>negative edge weights</strong> — as long as there are no negative-weight cycles.
+    </p>
+
+    <div class="tag-row">
+      <span class="tag">Dynamic Programming</span>
+      <span class="tag">All-Pairs Shortest Path</span>
+      <span class="tag">Weighted Graphs</span>
+      <span class="tag">Supports Negative Edges</span>
+      <span class="tag">O(V³) Time</span>
+    </div>
+
+    <p>
+      The core idea is beautifully simple: for every pair of nodes <strong>(i, j)</strong>,
+      check whether routing through an intermediate node <strong>k</strong> gives a shorter path than the current known one.
+      This check is repeated for every possible intermediate node, and after all iterations the matrix
+      holds the globally optimal shortest distances.
+    </p>
+
+    <div class="highlight-box">
+      <strong>Key recurrence:</strong><br>
+      <code>dist[i][j] = min( dist[i][j], dist[i][k] + dist[k][j] )</code><br><br>
+      The matrix is initialized with direct edge weights (or ∞ if no edge exists, and 0 on the diagonal).
+      After running all three loops, <code>dist[i][j]</code> holds the length of the
+      shortest path between every pair of vertices i and j.
+    </div>
+
+    <p style="margin-top:16px;">
+      To detect <strong>negative cycles</strong>, check the diagonal after the algorithm finishes —
+      if any <code>dist[i][i] &lt; 0</code>, a negative cycle exists in the graph.
+    </p>
+
+  </div>
+</section>
+
+<!-- ── USE CASES ── -->
+<section>
+  <h2>Real-World Uses of Floyd-Warshall</h2>
+  <p style="color:#9ca3af; font-size:14px; margin-bottom:4px;">
+    Any problem that needs shortest distances between <em>all</em> pairs of nodes is a natural fit.
+  </p>
+
+  <div class="use-grid">
+
+    <div class="use-card">
+      <h3>🗺️ GPS &amp; Routing Systems</h3>
+      <p>Road networks use all-pairs shortest paths to pre-compute travel times between major hubs,
+         enabling instant route suggestions for any origin–destination pair.</p>
+    </div>
+
+    <div class="use-card">
+      <h3>🌐 Network Routing Protocols</h3>
+      <p>In computer networks, Floyd-Warshall (or its variants) helps routers build routing tables
+         that know the optimal path between any two nodes in the network topology.</p>
+    </div>
+
+    <div class="use-card">
+      <h3>✈️ Airline &amp; Transit Planning</h3>
+      <p>Airlines and transit systems use all-pairs shortest paths to find the cheapest or fastest
+         connections between any two cities, including multi-stop itineraries.</p>
+    </div>
+
+    <div class="use-card">
+      <h3>🤝 Social Network Analysis</h3>
+      <p>Measures like <em>betweenness centrality</em> and graph diameter require shortest paths
+         between all node pairs — Floyd-Warshall makes this computation straightforward.</p>
+    </div>
+
+    <div class="use-card">
+      <h3>🎮 Game &amp; AI Pathfinding</h3>
+      <p>In game maps or robot navigation grids, pre-computing all-pairs distances allows
+         instant lookup for any agent movement decision without re-running search each time.</p>
+    </div>
+
+    <div class="use-card">
+      <h3>📦 Supply Chain &amp; Logistics</h3>
+      <p>Optimizing warehouse-to-warehouse or supplier-to-factory routes benefits from knowing
+         the minimum cost path between every pair of locations in the distribution network.</p>
+    </div>
+
+    <div class="use-card">
+      <h3>🔗 Transitive Closure</h3>
+      <p>A Boolean variant of Floyd-Warshall determines reachability: can node i reach node j?
+         This is used in compilers, database query optimization, and dependency analysis.</p>
+    </div>
+
+    <div class="use-card">
+      <h3>💹 Arbitrage Detection (Finance)</h3>
+      <p>By applying Floyd-Warshall to currency exchange rate graphs (using log weights),
+         traders can detect arbitrage opportunities — cycles where exchanging currencies yields profit.</p>
+    </div>
+
+  </div>
+
+  <div class="highlight-box" style="margin-top:20px;">
+    <strong>When NOT to use Floyd-Warshall:</strong>
+    <ul class="limit-list">
+      <li>When you only need a <strong>single-source</strong> shortest path → use <em>Dijkstra</em> (faster for sparse graphs).</li>
+      <li>When the graph is very <strong>large and sparse</strong> → O(V³) becomes too slow; prefer repeated Dijkstra or Johnson's algorithm.</li>
+      <li>When the graph contains a <strong>negative-weight cycle</strong> → the algorithm cannot produce correct results.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ── VISUALIZER ── -->
+<section>
+<h2>Visualization</h2>
+
+<div class="controls">
+<button onclick="build()">Build</button>
+<button onclick="step()">Step</button>
+<button onclick="play()">Play</button>
+<button onclick="reset()">Reset</button>
+</div>
+
+<p id="status">Status: Idle</p>
+<p id="stepCount">Step: 0 / 0</p>
+<p>Relaxations: <span id="ops">0</span></p>
+
+<div id="matrix" class="matrix"></div>
+
+<p id="explain" class="info">---</p>
+</section>
+
+<!-- HOW IT WORKS -->
+<section>
+<h2>How It Works</h2>
+<p>
+We check if going through an intermediate node <b>k</b> improves the shortest path between nodes <b>i</b> and <b>j</b>.
+</p>
+
+<pre>
+d[i][j] = min(d[i][j], d[i][k] + d[k][j])
+</pre>
+</section>
+
+<!-- COMPLEXITY -->
+<section>
+<h2>Complexity Analysis (CLO-1)</h2>
+
+<!-- Summary badges -->
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;">
+  <div style="background:#1f2937;border:1px solid #2563eb;border-radius:8px;padding:12px 20px;text-align:center;">
+    <div style="font-size:11px;color:#9ca3af;margin-bottom:4px;">TIME (all cases)</div>
+    <div style="font-size:22px;font-weight:bold;color:#60a5fa;">O(V³)</div>
+  </div>
+  <div style="background:#1f2937;border:1px solid #16a34a;border-radius:8px;padding:12px 20px;text-align:center;">
+    <div style="font-size:11px;color:#9ca3af;margin-bottom:4px;">SPACE</div>
+    <div style="font-size:22px;font-weight:bold;color:#4ade80;">O(V²)</div>
+  </div>
+</div>
+
+<!-- 1. Derivation -->
+<h3 style="color:#60a5fa;font-size:15px;margin-top:20px;">1. Derivation — Why O(V³)?</h3>
+<p style="color:#d1d5db;line-height:1.75;">
+  The algorithm has exactly <strong>three fully nested loops</strong>, each iterating over all V vertices:
+</p>
+<pre style="background:#1f2937;padding:14px;border-radius:8px;font-size:13px;line-height:1.8;border-left:4px solid #2563eb;">
+for k = 0 → V-1        ← V iterations  (intermediate node)
+  for i = 0 → V-1      ← V iterations  (source node)
+    for j = 0 → V-1    ← V iterations  (destination node)
+      dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])
+
+Total operations = V × V × V = <strong>V³</strong>
+</pre>
+<p style="color:#d1d5db;line-height:1.75;">
+  Each iteration performs a constant amount of work (one comparison + one possible assignment),
+  so the dominant cost is purely the three loops → <strong>O(V³)</strong>.
+  The space cost is the V×V distance matrix stored in memory → <strong>O(V²)</strong>.
+</p>
+
+<!-- 2. Best / Average / Worst -->
+<h3 style="color:#60a5fa;font-size:15px;margin-top:20px;">2. Best, Average, and Worst Case</h3>
+<div style="overflow-x:auto;">
+<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;">
+  <thead>
+    <tr style="background:#1e3a5f;">
+      <th style="padding:10px 14px;text-align:left;color:#93c5fd;border-bottom:2px solid #2563eb;">Case</th>
+      <th style="padding:10px 14px;text-align:left;color:#93c5fd;border-bottom:2px solid #2563eb;">Time</th>
+      <th style="padding:10px 14px;text-align:left;color:#93c5fd;border-bottom:2px solid #2563eb;">Explanation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="background:#1f2937;">
+      <td style="padding:10px 14px;color:#4ade80;font-weight:bold;">Best</td>
+      <td style="padding:10px 14px;font-weight:bold;">O(V³)</td>
+      <td style="padding:10px 14px;color:#9ca3af;">All three loops always run to completion — no early exit exists.</td>
+    </tr>
+    <tr style="background:#111827;">
+      <td style="padding:10px 14px;color:#facc15;font-weight:bold;">Average</td>
+      <td style="padding:10px 14px;font-weight:bold;">O(V³)</td>
+      <td style="padding:10px 14px;color:#9ca3af;">Same loops regardless of edge density or weight distribution.</td>
+    </tr>
+    <tr style="background:#1f2937;">
+      <td style="padding:10px 14px;color:#f87171;font-weight:bold;">Worst</td>
+      <td style="padding:10px 14px;font-weight:bold;">O(V³)</td>
+      <td style="padding:10px 14px;color:#9ca3af;">Same as best — Floyd-Warshall has <em>no best case advantage</em>.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p style="color:#9ca3af;font-size:13px;margin-top:10px;font-style:italic;">
+  Unlike Dijkstra (which can terminate early with a priority queue), Floyd-Warshall is
+  unconditional — every triple (i, k, j) is always checked.
+</p>
+
+<!-- 3. Recurrence -->
+<h3 style="color:#60a5fa;font-size:15px;margin-top:20px;">3. Recurrence Relation &amp; How It Resolves</h3>
+<p style="color:#d1d5db;line-height:1.75;">
+  Floyd-Warshall is built on a DP recurrence. Define
+  <code>d<sup>(k)</sup>[i][j]</code> as the shortest path from i to j
+  using only nodes {0, 1, …, k} as intermediates:
+</p>
+<pre style="background:#1f2937;padding:14px;border-radius:8px;font-size:13px;line-height:1.9;border-left:4px solid #16a34a;">
+Base case  (k = -1):
+  d⁽⁻¹⁾[i][j] = weight of direct edge (i→j), or ∞ if none, 0 if i==j
+
+Recurrence (k = 0 to V-1):
+  d⁽ᵏ⁾[i][j] = min( d⁽ᵏ⁻¹⁾[i][j],   ← don't use node k
+                     d⁽ᵏ⁻¹⁾[i][k] + d⁽ᵏ⁻¹⁾[k][j] )  ← route through k
+
+Resolution:
+  After k reaches V-1, d⁽ᵛ⁻¹⁾[i][j] = globally shortest path (i → j)
+  using ANY subset of nodes as intermediates.
+</pre>
+<p style="color:#d1d5db;line-height:1.75;">
+  Because the matrix is updated <em>in-place</em> and each subproblem only depends on
+  previously resolved values, the recurrence resolves correctly after V passes —
+  giving the optimal answer for all V² pairs simultaneously.
+</p>
+
+<!-- 4. Input changes -->
+<h3 style="color:#60a5fa;font-size:15px;margin-top:20px;">4. How Complexity Changes with Input Characteristics</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px;">
+
+  <div style="background:#1f2937;border-left:4px solid #2563eb;border-radius:8px;padding:14px;">
+    <div style="color:#60a5fa;font-weight:bold;margin-bottom:6px;">Dense vs Sparse Graph</div>
+    <p style="color:#9ca3af;font-size:13px;margin:0;line-height:1.6;">
+      Complexity stays <strong>O(V³)</strong> regardless of edge count.
+      Unlike Dijkstra (O((V+E) log V)), Floyd-Warshall gains <em>nothing</em> from a sparse graph.
+      For sparse graphs with large V, repeated Dijkstra is faster.
+    </p>
+  </div>
+
+  <div style="background:#1f2937;border-left:4px solid #f59e0b;border-radius:8px;padding:14px;">
+    <div style="color:#fbbf24;font-weight:bold;margin-bottom:6px;">Large V (Many Vertices)</div>
+    <p style="color:#9ca3af;font-size:13px;margin:0;line-height:1.6;">
+      Cubic growth is very sensitive to V. Doubling V increases runtime by
+      <strong>8×</strong> (2³). For V = 1000, that's 10⁹ operations — impractical
+      without optimization or parallel hardware.
+    </p>
+  </div>
+
+  <div style="background:#1f2937;border-left:4px solid #dc2626;border-radius:8px;padding:14px;">
+    <div style="color:#f87171;font-weight:bold;margin-bottom:6px;">Negative Edge Weights</div>
+    <p style="color:#9ca3af;font-size:13px;margin:0;line-height:1.6;">
+      Complexity is unchanged — O(V³) still. However if a
+      <strong>negative cycle</strong> exists, the algorithm produces incorrect results.
+      Detect it by checking if any <code>dist[i][i] &lt; 0</code> after completion.
+    </p>
+  </div>
+
+  <div style="background:#1f2937;border-left:4px solid #16a34a;border-radius:8px;padding:14px;">
+    <div style="color:#4ade80;font-weight:bold;margin-bottom:6px;">Single Source Needed Only</div>
+    <p style="color:#9ca3af;font-size:13px;margin:0;line-height:1.6;">
+      If only one source is needed, Floyd-Warshall is overkill. Dijkstra runs in
+      O((V+E) log V) — much faster for that case, especially on sparse graphs.
+    </p>
+  </div>
+
+</div>
+
+</section>
+
+<!-- DP -->
+<section>
+<h2>Dynamic Programming (CLO-3)</h2>
+<p>
+The algorithm reuses previously computed shortest paths, making it a Dynamic Programming approach.
+</p>
+</section>
+
+</div>
+
+<script>
+
+let graph = [
+[0,3,Infinity,7],
+[8,0,2,Infinity],
+[5,Infinity,0,1],
+[2,Infinity,Infinity,0]
+];
+
+let steps = [];
+let index = 0;
+let ops = 0;
+let playing = false;
+
+function draw(matrix){
+let container = document.getElementById("matrix");
+container.innerHTML="";
+container.style.gridTemplateColumns = `repeat(${matrix.length},55px)`;
+
+matrix.forEach(row=>{
+row.forEach(val=>{
+let div = document.createElement("div");
+div.className="cell";
+div.innerText = val===Infinity ? "∞" : val;
+container.appendChild(div);
+});
+});
+}
+
+function build(){
+steps=[];
+index=0;
+ops=0;
+
+let dist = JSON.parse(JSON.stringify(graph));
+let n = dist.length;
+
+for(let k=0;k<n;k++){
+for(let i=0;i<n;i++){
+for(let j=0;j<n;j++){
+
+steps.push({type:"compare",i,j,k,dist:JSON.parse(JSON.stringify(dist))});
+
+if(dist[i][j] > dist[i][k] + dist[k][j]){
+dist[i][j] = dist[i][k] + dist[k][j];
+ops++;
+
+steps.push({type:"update",i,j,k,dist:JSON.parse(JSON.stringify(dist))});
+}
+}}}
+
+document.getElementById("stepCount").innerText=`Step: 0 / ${steps.length}`;
+document.getElementById("status").innerText="Ready";
+document.getElementById("ops").innerText=0;
+draw(graph);
+}
+
+function step(){
+if(index>=steps.length) return;
+
+let s = steps[index];
+draw(s.dist);
+
+let cells = document.querySelectorAll(".cell");
+let n = graph.length;
+cells[s.i*n + s.j].classList.add(s.type==="compare"?"compare":"update");
+
+document.getElementById("stepCount").innerText=
+`Step: ${index+1} / ${steps.length}`;
+
+document.getElementById("ops").innerText=ops;
+
+document.getElementById("explain").innerText=
+`Checking if path ${s.i} → ${s.j} improves using node ${s.k}`;
+
+index++;
+}
+
+function play(){
+playing = true;
+document.getElementById("status").innerText="Playing";
+
+function loop(){
+if(!playing) return;
+step();
+if(index < steps.length){
+setTimeout(loop,500);
+}else{
+document.getElementById("status").innerText="Done";
+}
+}
+loop();
+}
+
+function reset(){
+index=0;
+ops=0;
+playing=false;
+
+draw(graph);
+
+document.getElementById("status").innerText="Idle";
+document.getElementById("stepCount").innerText="Step: 0 / 0";
+document.getElementById("ops").innerText=0;
+document.getElementById("explain").innerText="---";
+}
+
+draw(graph);
+
+</script>
+
+</body>
+</html>
